@@ -52,9 +52,12 @@ export class AppComponent {
     // Append content exactly as received
     botMessage.text += content;
     
+    console.log('Current bot message text:', botMessage.text); // Debug log
+    
     try {
       // Parse the complete markdown text
       const html = this.md.render(botMessage.text);
+      console.log('Rendered HTML:', html); // Debug log
       botMessage.htmlContent = this.sanitizer.bypassSecurityTrustHtml(html);
     } catch (error) {
       console.error('Markdown parsing error:', error);
@@ -66,6 +69,7 @@ export class AppComponent {
         .replace(/###\s*(.*?)(<br>|$)/g, '<h3>$1</h3>') // H3 headers
         .replace(/##\s*(.*?)(<br>|$)/g, '<h2>$1</h2>') // H2 headers
         .replace(/#\s*(.*?)(<br>|$)/g, '<h1>$1</h1>'); // H1 headers
+      console.log('Fallback HTML:', html); // Debug log
       botMessage.htmlContent = this.sanitizer.bypassSecurityTrustHtml(html);
     }
   }
@@ -131,12 +135,12 @@ export class AppComponent {
               this.updateBotMessageContent(botMessage, parsed.choices[0].delta.content);
             }
           } else {
-            // Handle plain text - this is what we expect from the API
-            this.updateBotMessageContent(botMessage, data);
+            // Handle plain text - add newline to preserve line structure
+            this.updateBotMessageContent(botMessage, data + '\n');
           }
         } catch (e) {
           // If it's not JSON, treat it as plain text markdown content
-          this.updateBotMessageContent(botMessage, event.data);
+          this.updateBotMessageContent(botMessage, event.data + '\n');
         }
       });
     };
