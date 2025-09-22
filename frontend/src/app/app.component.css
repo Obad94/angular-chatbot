@@ -157,83 +157,54 @@
   cursor: not-allowed;
 }
 
-/* Markdown styling */
-.message-content h1,
-.message-content h2,
-.message-content h3,
-.message-content h4,
-.message-content h5,
-.message-content h6 {
-  margin: 16px 0 8px 0;
-  font-weight: 700;
-  color: #2c3e50;
-}
-
-.message-content h3 {
-  font-size: 1.2em;
-  border-bottom: 2px solid #3498db;
-  padding-bottom: 4px;
-}
-
-.message-content p {
-  margin: 12px 0;
-  line-height: 1.6;
-}
-
-/* Style for bold section headers like **Drinks:** */
-.message-content p strong:only-child,
-.message-content p strong:first-child:last-child {
-  display: block;
-  font-size: 1.1em;
-  color: #2980b9;
-  margin: 16px 0 8px 0;
-  padding: 8px 0 4px 0;
-  border-bottom: 1px solid #bdc3c7;
-}
-
-.message-content strong {
-  font-weight: bold;
-  color: #2c3e50;
-}
-
-.message-content em {
-  font-style: italic;
-}
-
-.message-content ul,
-.message-content ol {
-  margin: 12px 0;
-  padding-left: 24px;
-}
-
-.message-content li {
-  margin: 8px 0;
+/* GitHub Markdown CSS integration */
+.markdown-body {
+  box-sizing: border-box;
+  min-width: 200px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
   line-height: 1.5;
-  padding: 4px 0;
+  color: #24292f;
+  background-color: transparent !important;
 }
 
-/* Add spacing between different lists */
-.message-content ol + p,
-.message-content ul + p {
-  margin-top: 20px;
+/* Override some GitHub styles for chat context */
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+  margin-top: 12px;
+  margin-bottom: 8px;
 }
 
-/* Style numbered list items with better spacing */
-.message-content ol li {
-  margin-bottom: 12px;
-  padding: 6px 8px;
-  background: rgba(52, 152, 219, 0.05);
-  border-radius: 4px;
-  border-left: 3px solid #3498db;
+.markdown-body p {
+  margin-top: 0;
+  margin-bottom: 10px;
 }
 
-/* Indent nested lists */
-.message-content ul ul,
-.message-content ul ol,
-.message-content ol ul,
-.message-content ol ol {
-  margin: 8px 0;
+.markdown-body ol,
+.markdown-body ul {
+  margin-top: 0;
+  margin-bottom: 10px;
   padding-left: 20px;
+}
+
+.markdown-body li {
+  margin: 4px 0;
+}
+
+/* Make section headers stand out more */
+.markdown-body p > strong:only-child {
+  display: block;
+  color: #0366d6;
+  font-size: 1.1em;
+  margin: 12px 0 6px 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #e1e4e8;
 }
 
 .message-content code {

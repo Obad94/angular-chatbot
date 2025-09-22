@@ -14,6 +14,7 @@
       <div class="message-content">
         <div *ngIf="message.sender === 'user'">{{ message.text }}</div>
         <div *ngIf="message.sender === 'bot' && message.htmlContent" 
+             class="markdown-body"
              [innerHTML]="message.htmlContent"></div>
         <div *ngIf="message.sender === 'bot' && !message.htmlContent">{{ message.text }}</div>
       </div>

@@ -52,12 +52,9 @@ export class AppComponent {
     // Append content exactly as received
     botMessage.text += content;
     
-    console.log('Current bot message text:', botMessage.text); // Debug log
-    
     try {
       // Parse the complete markdown text
       const html = this.md.render(botMessage.text);
-      console.log('Rendered HTML:', html); // Debug log
       botMessage.htmlContent = this.sanitizer.bypassSecurityTrustHtml(html);
     } catch (error) {
       console.error('Markdown parsing error:', error);
@@ -69,7 +66,6 @@ export class AppComponent {
         .replace(/###\s*(.*?)(<br>|$)/g, '<h3>$1</h3>') // H3 headers
         .replace(/##\s*(.*?)(<br>|$)/g, '<h2>$1</h2>') // H2 headers
         .replace(/#\s*(.*?)(<br>|$)/g, '<h1>$1</h1>'); // H1 headers
-      console.log('Fallback HTML:', html); // Debug log
       botMessage.htmlContent = this.sanitizer.bypassSecurityTrustHtml(html);
     }
   }
@@ -119,7 +115,6 @@ export class AppComponent {
 
         try {
           const data = event.data || '';
-          console.log('Received SSE data:', data); // Debug log
           
           // Check if it's JSON or plain text
           const trimmed = data.trim();
