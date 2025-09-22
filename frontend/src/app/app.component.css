@@ -158,23 +158,20 @@
 }
 
 /* Markdown styling */
+/* Keep close to browser defaults for Markdown headings */
 .message-content h1,
 .message-content h2,
 .message-content h3,
 .message-content h4,
 .message-content h5,
 .message-content h6 {
-  margin: 10px 0 5px 0;
-  font-weight: bold;
+  margin: 0.67em 0;
+  font-weight: 700;
 }
 
-.message-content h1 { font-size: 1.5em; }
-.message-content h2 { font-size: 1.3em; }
-.message-content h3 { font-size: 1.1em; }
-
 .message-content p {
-  margin: 6px 0; /* modest spacing */
-  line-height: 1.45;
+  margin: 1em 0;
+  line-height: 1.5;
 }
 
 .message-content strong {
@@ -187,13 +184,22 @@
 
 .message-content ul,
 .message-content ol {
-  margin: 6px 0; /* line up with paragraphs */
-  padding-left: 22px; /* ensure bullets align cleanly */
+  margin: 1em 0;
+  padding-left: 32px; /* slightly tighter for compact cards */
 }
 
 .message-content li {
-  margin: 2px 0;
-  line-height: 1.35;
+  margin: 0.35em 0; /* clearer line separation */
+  line-height: 1.5;
+}
+
+/* Indent nested lists a bit more for clarity */
+.message-content ul ul,
+.message-content ul ol,
+.message-content ol ul,
+.message-content ol ol {
+  margin: 0.5em 0;
+  padding-left: 26px;
 }
 
 .message-content code {
@@ -252,15 +258,12 @@
   padding-left: 10px;
 }
 
-/* Avoid forcing pre-line which duplicates blank lines in rendered markdown */
+/* Let markdown set natural flow */
 .message-content {
   white-space: normal;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
-/* Custom bullet point styling */
-.message-content ul li {
-  list-style-type: disc;
-}
+/* Do not override list markers; preserve ordered/unordered styles */
 
-/* Remove unsupported :contains selector and keep consistent spacing */
+/* Removed unsupported :contains selector; defaults preserved */

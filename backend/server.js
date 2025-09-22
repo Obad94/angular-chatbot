@@ -27,7 +27,9 @@ async function handleStreamResponse(prompt, res) {
   res.writeHead(200, {
     'Content-Type': 'text/event-stream',
     'Cache-Control': 'no-cache',
-    'Connection': 'keep-alive'
+    'Connection': 'keep-alive',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Content-Type'
   });
 
   if (!prompt || String(prompt).trim() === '') {
@@ -37,12 +39,19 @@ async function handleStreamResponse(prompt, res) {
     return;
   }
 
+  console.log(`[SSE] Starting stream for prompt: "${prompt.substring(0, 50)}..."`);
+  
+  // Send a test message first to verify connection
+  res.write(`data: {"type":"connection","message":"Connected to server"}\n\n`);
+
   try {
     const allowInsecure = process.env.ALLOW_INSECURE_TLS === '1';
     const httpsAgent = allowInsecure
       ? new https.Agent({ rejectUnauthorized: false })
       : undefined;
 
+    console.log(`[SSE] Making request to external API...`);
+    
     const response = await axios({
       method: 'POST',
       url: 'https://dev.morfbot.me:100/api/v1/chats/chat_locate/',
@@ -64,29 +73,47 @@ async function handleStreamResponse(prompt, res) {
       timeout: 60000
     });
 
-    // Forward upstream lines; preserve newlines and formatting
-    response.data.on('data', (chunk) => {
-      const text = chunk.toString();
-      const lines = text.split('\n'); // Don't filter out empty lines to preserve formatting
+    console.log(`[SSE] External API response received, status: ${response.status}`);
+
+    // Buffer chunks until we get complete lines (newline-based buffering)
+    let buffer = '';
+    
+    const sendCompleteLines = () => {
+      const lines = buffer.split('\n');
+      // Keep the last incomplete line in buffer
+      buffer = lines.pop() || '';
+      
+      // Send all complete lines
       for (const line of lines) {
-        if (line.startsWith('data: ')) {
-          // Extract the actual data content
-          const content = line.substring(6);
-          // Preserve newlines by converting them to actual line breaks
-          const formattedContent = content.replace(/\\n/g, '\n');
-          res.write(`data: ${formattedContent}\n\n`);
-        } else if (line.trim()) {
-          // Only send non-empty lines that don't start with 'data: '
-          const formattedContent = line.replace(/\\n/g, '\n');
-          res.write(`data: ${formattedContent}\n\n`);
-        } else if (line === '') {
-          // Send empty lines as newlines to preserve formatting
-          res.write(`data: \n\n`);
+        if (line || buffer.length === 0) { // Send line even if empty to preserve formatting
+          console.log(`[SSE] Sending line: ${line.substring(0, 100)}...`);
+          res.write(`data: ${line}\n\n`);
         }
+      }
+    };
+    
+    response.data.on('data', (chunk) => {
+      const chunkStr = chunk.toString();
+      
+      // Remove UUID markers
+      const cleanChunk = chunkStr.replace(/\[\[UUID\]\].*?\[\[\/UUID\]\]/g, '');
+      buffer += cleanChunk;
+      
+      // Send complete lines when we encounter newlines
+      if (cleanChunk.includes('\n')) {
+        sendCompleteLines();
       }
     });
 
     response.data.on('end', () => {
+      console.log(`[SSE] Stream ended`);
+      
+      // Send any remaining content in buffer (final incomplete line)
+      if (buffer.trim()) {
+        console.log(`[SSE] Sending final buffer: ${buffer.substring(0, 100)}...`);
+        res.write(`data: ${buffer}\n\n`);
+      }
+      
       res.write('data: [DONE]\n\n');
       res.end();
     });

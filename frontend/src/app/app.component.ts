@@ -33,6 +33,9 @@ export class AppComponent {
       linkify: true,
       typographer: true
     });
+    
+    // Enable additional markdown features for better formatting
+    this.md.enable(['table', 'strikethrough']);
   }
 
   parseMarkdown(text: string): SafeHtml {
@@ -46,13 +49,23 @@ export class AppComponent {
   }
 
   updateBotMessageContent(botMessage: Message, content: string) {
-    // Append raw markdown exactly as backend sends
+    // Append content exactly as received
     botMessage.text += content;
+    
     try {
+      // Parse the complete markdown text
       const html = this.md.render(botMessage.text);
       botMessage.htmlContent = this.sanitizer.bypassSecurityTrustHtml(html);
     } catch (error) {
-      const html = botMessage.text.replace(/\n/g, '<br>');
+      console.error('Markdown parsing error:', error);
+      // Fallback: convert line breaks and preserve basic formatting
+      const html = botMessage.text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // Bold
+        .replace(/\*(.*?)\*/g, '<em>$1</em>') // Italic
+        .replace(/\n/g, '<br>') // Line breaks
+        .replace(/###\s*(.*?)(<br>|$)/g, '<h3>$1</h3>') // H3 headers
+        .replace(/##\s*(.*?)(<br>|$)/g, '<h2>$1</h2>') // H2 headers
+        .replace(/#\s*(.*?)(<br>|$)/g, '<h1>$1</h1>'); // H1 headers
       botMessage.htmlContent = this.sanitizer.bypassSecurityTrustHtml(html);
     }
   }
@@ -101,15 +114,24 @@ export class AppComponent {
         }
 
         try {
-          const data = JSON.parse(event.data);
-          if (data.error) {
-            botMessage.text = 'Error: ' + data.error;
-            botMessage.htmlContent = this.parseMarkdown(botMessage.text);
-            eventSource.close();
-            this.isLoading = false;
-          } else if (data.choices && data.choices[0]?.delta?.content) {
-            this.updateBotMessageContent(botMessage, data.choices[0].delta.content);
-          } else if (typeof data === 'string') {
+          const data = event.data || '';
+          console.log('Received SSE data:', data); // Debug log
+          
+          // Check if it's JSON or plain text
+          const trimmed = data.trim();
+          if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+            // Handle JSON format
+            const parsed = JSON.parse(trimmed);
+            if (parsed.error) {
+              botMessage.text = 'Error: ' + parsed.error;
+              botMessage.htmlContent = this.parseMarkdown(botMessage.text);
+              eventSource.close();
+              this.isLoading = false;
+            } else if (parsed.choices && parsed.choices[0]?.delta?.content) {
+              this.updateBotMessageContent(botMessage, parsed.choices[0].delta.content);
+            }
+          } else {
+            // Handle plain text - this is what we expect from the API
             this.updateBotMessageContent(botMessage, data);
           }
         } catch (e) {
